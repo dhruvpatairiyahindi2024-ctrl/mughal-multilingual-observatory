@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multilingual Cosmos — Mughal India</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --ink: #eef0ea;
+      --muted: #99a6b8;
+      --night: #09101a;
+      --panel: #101927;
+      --panel-2: #172235;
+      --line: #26374f;
+      --gold: #dfa85c;
+      --blue: #71bce5;
+      --green: #56b98b;
+      --coral: #dd8068;
+      --violet: #9e94cb;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      overflow: hidden;
+      color: var(--ink);
+      background: var(--night);
+      font-family: "Manrope", sans-serif;
+    }
+    button, select, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      display: grid;
+      grid-template-rows: 92px minmax(0, 1fr);
+      height: 100vh;
+      background:
+        radial-gradient(circle at 82% 10%, rgba(223,168,92,.07), transparent 24rem),
+        var(--night);
+    }
+    header {
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 14px 28px;
+      border-bottom: 1px solid #1d2b40;
+      background: rgba(11,18,29,.96);
+    }
+    .brand { min-width: 0; }
+    h1 {
+      margin: 0;
+      font: 500 29px/1 "Playfair Display", serif;
+      letter-spacing: -.02em;
+    }
+    h1 em { color: var(--gold); font-style: italic; }
+    .eyebrow {
+      display: block;
+      margin-top: 8px;
+      color: var(--gold);
+      font: 500 10px/1 "DM Mono", monospace;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .controls {
+      display: flex;
+      align-items: end;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+    .control { display: grid; gap: 5px; }
+    .control label {
+      color: var(--muted);
+      font: 500 9px/1 "DM Mono", monospace;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    select, .button {
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      color: var(--ink);
+      background: #0d1623;
+    }
+    select { min-width: 130px; padding: 0 32px 0 10px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 12px;
+      font: 500 10px/1 "DM Mono", monospace;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .button:hover { background: var(--panel-2); }
+    .button.primary { border-color: var(--gold); color: #17110a; background: var(--gold); }
+    .button.primary:disabled { cursor: default; opacity: .45; }
+    .volume-wrap {
+      display: flex;
+      align-items: center;
+      height: 42px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #0d1623;
+    }
+    input[type="range"] { width: 70px; accent-color: var(--gold); }
+    #volumeReadout { min-width: 34px; color: var(--muted); font: 10px "DM Mono", monospace; }
+
+    main { position: relative; min-height: 0; overflow: hidden; }
+    #cosmos {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #cosmos:active { cursor: grabbing; }
+
+    .telemetry {
+      position: absolute;
+      z-index: 12;
+      top: 18px;
+      left: 18px;
+      width: 310px;
+      padding: 12px 14px;
+      border: 1px solid #26374f;
+      border-radius: 6px;
+      background: rgba(9,16,26,.86);
+      backdrop-filter: blur(8px);
+    }
+    .coords {
+      color: var(--blue);
+      font: 500 9px/1.4 "DM Mono", monospace;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .hint { margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .raga {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 9px;
+      color: var(--gold);
+      font: 500 10px "DM Mono", monospace;
+    }
+    .swara {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 24px;
+      border-radius: 4px;
+      color: #17110a;
+      background: var(--gold);
+    }
+
+    .dock {
+      position: absolute;
+      z-index: 18;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      gap: 5px;
+      padding: 6px;
+      overflow-x: auto;
+      border: 1px solid #26374f;
+      border-radius: 7px;
+      background: rgba(9,16,26,.92);
+      backdrop-filter: blur(8px);
+      scrollbar-width: thin;
+    }
+    .dock button {
+      flex: 0 0 auto;
+      min-height: 42px;
+      padding: 0 10px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      color: var(--muted);
+      background: transparent;
+      font: 500 9px "DM Mono", monospace;
+      letter-spacing: .03em;
+    }
+    .dock button:hover, .dock button.active {
+      border-color: #4a5b76;
+      color: var(--ink);
+      background: #172235;
+    }
+    .dock button.active { border-color: rgba(223,168,92,.5); color: #f1d39d; }
+
+    .drawer {
+      position: absolute;
+      z-index: 20;
+      top: 18px;
+      right: 18px;
+      bottom: 78px;
+      width: min(520px, calc(100% - 36px));
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #3a4b66;
+      border-radius: 7px;
+      background: rgba(15,24,38,.96);
+      box-shadow: 0 18px 50px rgba(0,0,0,.32);
+      backdrop-filter: blur(12px);
+      transform: translateX(calc(100% + 24px));
+      opacity: 0;
+      transition: transform .42s cubic-bezier(.16,1,.3,1), opacity .2s;
+      pointer-events: none;
+    }
+    .drawer.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+    .drawer-head {
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid #26374f;
+    }
+    .drawer-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .drawer h2 {
+      margin: 10px 0 4px;
+      font: 500 24px/1.12 "Playfair Display", serif;
+    }
+    .subtitle { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .drawer-body {
+      min-height: 0;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .section { padding: 14px 0 16px; border-top: 1px solid #26374f; }
+    .section:first-child { padding-top: 0; border-top: 0; }
+    .section h3 {
+      margin: 0 0 9px;
+      color: var(--ink);
+      font: 500 16px "Playfair Display", serif;
+    }
+    .section p { margin: 0; color: #d3d7d4; font-size: 12.5px; line-height: 1.65; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .badge {
+      padding: 5px 7px;
+      border: 1px solid #38536b;
+      border-radius: 4px;
+      color: var(--blue);
+      background: rgba(113,188,229,.08);
+      font: 500 9px "DM Mono", monospace;
+    }
+    .facts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+    .fact { padding: 10px; border: 1px solid #26374f; border-radius: 5px; background: #111b2a; }
+    .fact strong { display: block; margin-bottom: 4px; color: var(--gold); font: 500 13px "Playfair Display", serif; }
+    .related { display: flex; flex-wrap: wrap; gap: 6px; }
+    .related button {
+      min-height: 36px;
+      border: 1px solid #354760;
+      border-radius: 4px;
+      color: var(--blue);
+      background: #111b2a;
+      font: 500 9px "DM Mono", monospace;
+    }
+    .source { color: var(--muted) !important; font: 9px/1.5 "DM Mono", monospace !important; }
+
+    .planet-label {
+      position: absolute;
+      z-index: 8;
+      left: 0;
+      top: 0;
+      transform: translate(-50%, -100%);
+      min-width: 90px;
+      padding: 7px 9px;
+      border: 1px solid #26374f;
+      border-radius: 5px;
+      color: var(--ink);
+      background: rgba(9,16,26,.88);
+      text-align: center;
+      pointer-events: auto;
+      transition: opacity .18s;
+    }
+    .planet-label strong { display: block; font: 500 12px "Playfair Display", serif; white-space: nowrap; }
+    .planet-label span { color: var(--muted); font: 8px "DM Mono", monospace; text-transform: uppercase; }
+    .planet-label.hidden { opacity: 0; pointer-events: none; }
+
+    @media (max-width: 860px) {
+      .app { grid-template-rows: 116px minmax(0,1fr); }
+      header { align-items: flex-start; padding: 12px 14px; }
+      h1 { max-width: 420px; font-size: 23px; line-height: 1.05; }
+      .eyebrow { max-width: 420px; line-height: 1.35; }
+      .controls { flex-wrap: wrap; justify-content: flex-end; max-width: 360px; }
+      .volume-wrap { display: none; }
+      .drawer { top: auto; bottom: 68px; left: 8px; right: 8px; width: auto; max-height: 68vh; }
+    }
+    @media (max-width: 580px) {
+      .app { grid-template-rows: 112px minmax(0,1fr); }
+      header { gap: 8px; }
+      h1 { max-width: 210px; font-size: 19px; }
+      .eyebrow { max-width: 210px; font-size: 8px; }
+      .controls .control { display: none; }
+      #audioBtn { width: 44px; overflow: hidden; color: transparent; }
+      #audioBtn::after { content: "♫"; color: var(--ink); font-size: 16px; }
+      .primary { font-size: 0 !important; width: 44px; }
+      .primary::after { content: "◎"; font-size: 16px; }
+      .telemetry { width: 250px; top: 10px; left: 10px; }
+      .hint { display: none; }
+      .dock { left: 8px; right: 8px; bottom: 8px; }
+      .facts { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>The <em>Multilingual</em> Universe of Mughal India</h1>
+        <span class="eyebrow">Literary, sonic &amp; manuscript observatory · c. 1500–1857</span>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="speed">Orbital motion</label>
+          <select id="speed">
+            <option value="1">Live Orbits</option>
+            <option value=".25">Contemplative</option>
+            <option value="0">Paused</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="volume">Sitar volume</label>
+          <div class="volume-wrap">
+            <input id="volume" type="range" min="0" max="100" value="35">
+            <span id="volumeReadout">35%</span>
+          </div>
+        </div>
+        <button id="audioBtn" class="button" type="button">Raag Bhairavi: Off</button>
+        <button id="returnBtn" class="button primary" type="button" disabled>Full Universe</button>
+      </div>
+    </header>
+
+    <main id="stage">
+      <canvas id="cosmos"></canvas>
+      <div class="telemetry">
+        <span id="coords" class="coords">Ecliptic overview · 7 orbits visible</span>
+        <p id="hint" class="hint">Drag to rotate. Scroll to zoom. Select an orbit to explore.</p>
+        <div class="raga"><span>Raag Bhairavi</span><span id="swara" class="swara">--</span></div>
+      </div>
+
+      <aside id="drawer" class="drawer" aria-hidden="true">
+        <div class="drawer-head">
+          <div class="drawer-tools">
+            <span id="drawerCoords" class="coords">ORBIT</span>
+            <button class="button" type="button" onclick="closeDetail()">Return</button>
+          </div>
+          <h2 id="drawerTitle"></h2>
+          <p id="drawerSubtitle" class="subtitle"></p>
+          <div id="badges" class="badges"></div>
+        </div>
+        <div id="drawerBody" class="drawer-body"></div>
+      </aside>
+      <nav id="dock" class="dock" aria-label="Celestial stations"></nav>
+    </main>
+  </div>
+
+  <script>
+    const bodies = [
+      { id:"sun", name:"Imperial Darbar", short:"Imperial Darbar", type:"star", color:"#e6b45f", radius:0, size:32, angle:0, coord:"SOLAR CORE · C. 1556–1857", subtitle:"The political and literary center of Mughal multilingual culture.", thesis:"Persian courtly prestige coexisted with Brajbhasha poetry, Sanskrit learning, Avadhi romances, Rekhta, dhrupad music, and Jain manuscript networks. Imperial chronicles preserve the Persian view, while vernacular and Sanskrit archives reveal a shared cosmopolis.", facts:[["Akbar","Patronized Sanskrit translations and court music."],["Rahim","Polymath who supported Persian and Brajbhasha poets."],["Shah Jahan","Commissioned musical canons and Sanskrit learning."],["Later Mughals","Preserved Braj and Hindavi culture through 1857."]], badges:["Persian","Brajbhasha","Sanskrit","Dhrupad"], source:"Synthesis from Allison Busch, Audrey Truschke, and Katherine Butler Schofield." },
+      { id:"braj", name:"Brajbhasha", short:"Brajbhasha", type:"planet", color:"#dda65a", radius:112, size:16, angle:.4, coord:"ORBIT 01 · AGRA & ORCHHA", subtitle:"The courtly vernacular of poetry, performance, and devotion.", thesis:"Brajbhasha became North India's dominant literary vernacular in the Mughal period. It joined Sanskritic poetics with courtly, Vaishnava, Rajput, and imperial traditions.", facts:[["Sundar Kaviray","Wrote a Braj nayikabheda manual for Shah Jahan."],["Keshavdas","Composed riti manuals and historical court poetry."],["Gang","Became a celebrated court poet and Brahman scholar."],["Vrind","Linked court poetry to music and dynastic history."]], badges:["Riti","Muktak","Prasasti","Braj"], source:"Brajbhasha literary history and court patronage." },
+      { id:"persian", name:"Persian Atelier", short:"Persian", type:"planet", color:"#56a8d8", radius:168, size:18, angle:2.1, coord:"ORBIT 02 · TRANSLATION", subtitle:"The Persian prose atelier and Sanskrit translation movement.", thesis:"Sanskrit texts were read aloud in Hindi by pandits, then rendered into Persian by court officials. The resulting Ramayanas, Razmnama, Panchatantra, and philosophical works created a living translation pipeline.", facts:[["Deva Mishra","Bridged Sanskrit manuscripts and spoken Hindi."],["Naqib Khan","Prepared Persian translations at Akbar's court."],["Bada'uni","Rendered Sanskrit learning into Persian prose."],["Hamida Banu Begum","Owned the illustrated Doha Ramayana."]], badges:["Razmnama","Ramayana","Maktabkhana","Persian"], source:"Translation networks from Audrey Truschke and imperial archives." },
+      { id:"sanskrit", name:"Sanskrit Networks", short:"Sanskrit", type:"planet", color:"#dcd1b7", radius:224, size:17, angle:4.1, coord:"ORBIT 03 · BENARES & AGRA", subtitle:"Pandits, poets, singers, and manuscript communities.", thesis:"Sanskrit scholars entered Mughal court life as teachers, astrologers, envoys, and musicians. They interpreted Mughal ties through classical literary forms and built libraries with imperial support.", facts:[["Kavindracharya","Founded a major Sanskrit library and advised Dara Shikoh."],["Jagannatha","Mastered Sanskrit poetics and courtly music."],["Jotik Rai","Worked as a royal astrologer."],["Library networks","Linked Benares, Agra, and Rajput courts."]], badges:["Pothi","Pandit","Sangita","Darbar"], source:"Audrey Truschke, Contested History." },
+      { id:"dhrupad", name:"Dhrupad & Music", short:"Dhrupad", type:"planet", color:"#df8065", radius:280, size:20, angle:5.4, coord:"ORBIT 04 · MAHFILS & RAGAS", subtitle:"A multilingual world of Braj song, raga, and connoisseurship.", thesis:"Court musicians sang Brajbhasha dhrupads while Mughal elites studied raga theory through Persian translations and Sanskrit traditions. Music joined taste, devotion, and imperial ceremony.", facts:[["Tansen","Imperial musician and legendary gharana founder."],["Faqirullah","Wrote the Persian Rag Darpan."],["Sahastras","Preserved 1,004 court dhrupad texts."],["Kavindracharya","Performed both scholarship and music."]], badges:["Dhrupad","Raga","Khayal","Mahfil"], source:"Katherine Butler Schofield and Françoise Nalini Delvoye." },
+      { id:"avadhi", name:"Avadhi & Sufi Romance", short:"Avadhi", type:"planet", color:"#55b98a", radius:336, size:16, angle:1.25, coord:"ORBIT 05 · AWADH & KHANQAHS", subtitle:"Premakhyan romances, longing, and feminine voice.", thesis:"Avadhi carried Sufi premakhyan romances before Brajbhasha became the dominant imperial vernacular. Its intimate domestic voice preserved emotion that was difficult to express in formal Persian.", facts:[["Malik Muhammad Jayasi","Composer of Padmavat and Kanhavat."],["Qutban","Author of Mirigavati and early ragamala lore."],["Mirza Khan","Systematized Indic poetics in Persian."],["Barahmasa","Seasonal songs voiced by the separated lover."]], badges:["Premakhyan","Avadhi","Sufi","Ragamala"], source:"Francesca Orsini and Shantanu Phukan." },
+      { id:"rekhta", name:"Rekhta Crossroads", short:"Rekhta", type:"planet", color:"#a19acb", radius:392, size:16, angle:3.05, coord:"ORBIT 06 · COURTS & SUFI GATHERINGS", subtitle:"Macaronic verse across Persian and Hindavi worlds.", thesis:"Rekhta mixed Persian prosody with Braj, Punjabi, and Hindavi words. It emerged as playful courtly and Sufi code-switching long before Urdu became a standard literary label.", facts:[["Rahim","Used Persian and Hindavi in a multilingual corpus."],["Babur","Left early Mughal multilingual verse."],["Dadu Dayal","Linked devotional circles to Nagari manuscripts."],["Nagridas","Joined Rekhta and Braj court poetry."]], badges:["Macaronic","Code-switch","Sufi","Urdu"], source:"Imre Bangha and Francesca Orsini." },
+      { id:"jain", name:"Jain Scribal Networks", short:"Jain-Mughal", type:"planet", color:"#c57d86", radius:448, size:17, angle:4.85, coord:"ORBIT 07 · AGRA, MEWAR & BENARES", subtitle:"Scribes, translators, monks, and royal manuscript ateliers.", thesis:"Jain scholars and scribes linked Mughal courts with Rajput libraries and merchant centers. Their Braj translations and distinctive folio layouts preserve a rich material history.", facts:[["Siddhicandra","Engaged Akbar and Jahangir in courtly learning."],["Mahatma Hirananda","Scribed major Mewar manuscripts."],["Banarsidas","Translated Jain and Sanskrit thought into Braj."],["Diamond gap","Jain folio marker inherited from palm-leaf practice."]], badges:["Scribe","Braj","Folio","Jain"], source:"Forge & Lynch, John Seyller, and Allison Busch." }
+    ];
+
+    const stage = document.getElementById("stage");
+    const canvas = document.getElementById("cosmos");
+    const ctx = canvas.getContext("2d");
+    const labels = {};
+    const starCanvas = document.createElement("canvas");
+    const starCtx = starCanvas.getContext("2d");
+    const orbitPaths = new Map();
+    let width = 0, height = 0, dpr = 1;
+    let angle = -.2, tilt = .72, zoom = 1;
+    let dragging = false, lastX = 0, lastY = 0, selected = null, speed = 1;
+    let viewDirty = true, lastFrame = 0;
+    let audioCtx, master, audioOn = false, volume = .35, swaraTimer;
+
+    function resize() {
+      const rect = stage.getBoundingClientRect();
+      width = rect.width; height = rect.height;
+      const lowMemory = navigator.deviceMemory && navigator.deviceMemory <= 2;
+      dpr = Math.min(window.devicePixelRatio || 1, lowMemory ? .68 : 1);
+      canvas.width = width * dpr; canvas.height = height * dpr;
+      canvas.style.width = width + "px"; canvas.style.height = height + "px";
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      starCanvas.width = Math.ceil(width * dpr);
+      starCanvas.height = Math.ceil(height * dpr);
+      starCtx.setTransform(dpr,0,0,dpr,0,0);
+      for (let i=0;i<150;i++) {
+        const x=(i*137.51%997)/997*width;
+        const y=(i*83.13%541)/541*height;
+        const alpha=.18+.42*(.5+.5*Math.sin(i));
+        starCtx.fillStyle=`rgba(210,220,235,${alpha})`;
+        starCtx.fillRect(x,y,i%9===0?1.4:.7,i%9===0?1.4:.7);
+      }
+      viewDirty = true;
+    }
+
+    function project(x,y,z) {
+      const ca=Math.cos(angle), sa=Math.sin(angle);
+      const rx=x*ca-z*sa, rz=x*sa+z*ca;
+      const ry=y*Math.cos(tilt)-rz*Math.sin(tilt);
+      const rz2=y*Math.sin(tilt)+rz*Math.cos(tilt);
+      const perspective = 900/(900+rz2);
+      return { x:width*.5+rx*zoom*perspective, y:height*.49+ry*zoom*perspective, z:rz2, scale:perspective };
+    }
+
+    function ellipsePoint(radius, orbitAngle) {
+      return { x:Math.cos(orbitAngle)*radius, y:0, z:Math.sin(orbitAngle)*radius };
+    }
+
+    function drawOrbit(radius, color) {
+      const key=radius;
+      let path=orbitPaths.get(key);
+      if (!path || viewDirty) {
+        path=new Path2D();
+        for(let i=0;i<=80;i++) {
+          const a=i/80*Math.PI*2;
+          const p=project(Math.cos(a)*radius,0,Math.sin(a)*radius);
+          i ? path.lineTo(p.x,p.y) : path.moveTo(p.x,p.y);
+        }
+        path.closePath();
+        orbitPaths.set(key,path);
+      }
+      ctx.strokeStyle=color+"77";
+      ctx.lineWidth=1;
+      ctx.setLineDash([3,5]);
+      ctx.stroke(path);
+      ctx.setLineDash([]);
+    }
+
+    function makeSprite(color, size, star=false) {
+      const canvas=document.createElement("canvas");
+      const extent=star?150:72;
+      canvas.width=extent; canvas.height=extent;
+      const c=canvas.getContext("2d");
+      const center=extent/2;
+      const glowRadius=star?extent*.49:extent*.48;
+      const glow=c.createRadialGradient(center,center,star?2:extent*.14,center,center,glowRadius);
+      glow.addColorStop(0,star?"rgba(243,201,124,.95)":color);
+      glow.addColorStop(star?".24":".28",star?"rgba(223,168,92,.78)":color+"aa");
+      glow.addColorStop(1,star?"rgba(223,168,92,0)":"rgba(12,18,30,0)");
+      c.fillStyle=glow; c.fillRect(0,0,extent,extent);
+      if(star) {
+        c.fillStyle=color; c.beginPath(); c.arc(center,center,size,0,Math.PI*2); c.fill();
+        c.strokeStyle="#f5dfb2"; c.globalAlpha=.65; c.lineWidth=1;
+        c.beginPath(); c.arc(center,center,size-6,0,Math.PI*2); c.stroke();
+      } else {
+        const grad=c.createRadialGradient(center-size*.35,center-size*.35,2,center,center,size);
+        grad.addColorStop(0,"#f1eee2"); grad.addColorStop(.12,color); grad.addColorStop(1,"#182238");
+        c.fillStyle=grad; c.beginPath(); c.arc(center,center,size,0,Math.PI*2); c.fill();
+        c.strokeStyle="#aebbd0"; c.globalAlpha=.3; c.beginPath(); c.arc(center,center,size+5,0,Math.PI*2); c.stroke();
+      }
+      return canvas;
+    }
+
+    function drawPlanet(body,dt) {
+      if(body.type==="star") {
+        const p=project(0,0,0);
+        const extent=body.sprite.width;
+        ctx.drawImage(body.sprite,p.x-extent/2,p.y-extent/2,extent,extent);
+        body.screen=p;
+        return p;
+      }
+      body.angle += .0108*speed*dt;
+      const pt=ellipsePoint(body.radius,body.angle);
+      const p=project(pt.x,0,pt.z);
+      const size=body.size*p.scale;
+      ctx.drawImage(body.sprite,p.x-size*2,p.y-size*2,size*4,size*4);
+      body.screen=p;
+      return p;
+    }
+
+    function render(time) {
+      const dt=lastFrame?Math.min(.05,(time-lastFrame)/1000):0;
+      lastFrame=time;
+      ctx.clearRect(0,0,width,height);
+      ctx.drawImage(starCanvas,0,0,starCanvas.width,starCanvas.height,0,0,width,height);
+      bodies.forEach(b => { if(b.type==="planet") drawOrbit(b.radius,b.color); });
+      if(selected) {
+        const b=bodies.find(v=>v.id===selected);
+        ctx.save(); ctx.strokeStyle=b.color+"44"; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(width*.5,height*.49,bodyDistance(b)*zoom*.55,0,Math.PI*2); ctx.stroke(); ctx.restore();
+      }
+      bodies.forEach(b=>drawPlanet(b,dt));
+      viewDirty=false;
+      updateLabels();
+      requestAnimationFrame(render);
+    }
+    function bodyDistance(b){ return b.radius||70; }
+
+    function updateLabels() {
+      bodies.forEach(b=>{
+        const el=labels[b.id];
+        if(!el||!b.screen)return;
+        const x=Math.max(48,Math.min(width-48,b.screen.x));
+        const y=Math.max(58,Math.min(height-104,b.screen.y-(b.size||32)*b.screen.scale-10));
+        el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-100%)`;
+        el.classList.remove("hidden");
+      });
+    }
+
+    function buildInterface() {
+      const dock=document.getElementById("dock");
+      dock.innerHTML="";
+      bodies.forEach(b=>{
+        const btn=document.createElement("button");
+        btn.textContent=(b.type==="star"?"◆ ":"◯ ")+b.short;
+        btn.dataset.id=b.id;
+        btn.onclick=()=>openDetail(b.id);
+        dock.appendChild(btn);
+        const label=document.createElement("button");
+        label.type="button"; label.className="planet-label";
+        label.innerHTML=`<strong>${b.short}</strong><span>${b.type==="star"?"Darbar core":"Orbit "+String(bodies.indexOf(b)).padStart(2,"0")}</span>`;
+        label.onclick=()=>openDetail(b.id);
+        stage.appendChild(label); labels[b.id]=label;
+      });
+    }
+
+    function openDetail(id) {
+      const b=bodies.find(v=>v.id===id); if(!b)return;
+      selected=id;
+      document.getElementById("drawer").classList.add("open");
+      document.getElementById("drawer").setAttribute("aria-hidden","false");
+      document.getElementById("drawerCoords").textContent=b.coord;
+      document.getElementById("drawerTitle").textContent=b.name;
+      document.getElementById("drawerSubtitle").textContent=b.subtitle;
+      document.getElementById("coords").textContent=b.coord;
+      document.getElementById("hint").textContent="Tracking "+b.short+". Press Esc or select Full Universe to return.";
+      document.getElementById("returnBtn").disabled=false;
+      document.getElementById("badges").innerHTML=b.badges.map(x=>`<span class="badge">${x}</span>`).join("");
+      document.getElementById("drawerBody").innerHTML=`
+        <section class="section"><h3>Historical scope</h3><p>${b.thesis}</p></section>
+        <section class="section"><h3>Key figures & institutions</h3><div class="facts">${b.facts.map(f=>`<div class="fact"><strong>${f[0]}</strong><p>${f[1]}</p></div>`).join("")}</div></section>
+        <section class="section"><h3>Adjacent orbits</h3><div class="related">${bodies.filter(v=>v.id!==id).slice(0,4).map(v=>`<button onclick="openDetail('${v.id}')">${v.short}</button>`).join("")}</div></section>
+        <section class="section"><p class="source">${b.source}</p></section>`;
+      document.querySelectorAll("#dock button").forEach(v=>v.classList.toggle("active",v.dataset.id===id));
+      startAudio();
+    }
+
+    window.openDetail=openDetail;
+    function closeDetail() {
+      selected=null;
+      document.getElementById("drawer").classList.remove("open");
+      document.getElementById("drawer").setAttribute("aria-hidden","true");
+      document.getElementById("returnBtn").disabled=true;
+      document.getElementById("coords").textContent="Ecliptic overview · 7 orbits visible";
+      document.getElementById("hint").textContent="Drag to rotate. Scroll to zoom. Select an orbit to explore.";
+      document.querySelectorAll("#dock button").forEach(v=>v.classList.remove("active"));
+    }
+    window.closeDetail=closeDetail;
+
+    canvas.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+    canvas.addEventListener("pointermove",e=>{
+      if(!dragging)return;
+      angle+=(e.clientX-lastX)*.005;
+      tilt=Math.max(.38,Math.min(1.05,tilt+(e.clientY-lastY)*.004));
+      viewDirty=true;
+      lastX=e.clientX;lastY=e.clientY;
+    });
+    canvas.addEventListener("pointerup",()=>dragging=false);
+    canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.55,Math.min(1.55,zoom-e.deltaY*.001));viewDirty=true;},{passive:false});
+    canvas.addEventListener("dblclick",e=>{
+      const rect=canvas.getBoundingClientRect();
+      let nearest=null,best=28;
+      bodies.forEach(b=>{
+        if(!b.screen)return;
+        const d=Math.hypot(e.clientX-rect.left-b.screen.x,e.clientY-rect.top-b.screen.y);
+        if(d<best){best=d;nearest=b;}
+      });
+      if(nearest)openDetail(nearest.id);
+    });
+    window.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetail();});
+
+    document.getElementById("speed").onchange=e=>speed=Number(e.target.value);
+    document.getElementById("returnBtn").onclick=closeDetail;
+    document.getElementById("volume").oninput=e=>{
+      volume=Number(e.target.value)/100;
+      document.getElementById("volumeReadout").textContent=e.target.value+"%";
+      if(master&&audioCtx)master.gain.setTargetAtTime(audioOn?volume*.16:.0001,audioCtx.currentTime,.08);
+    };
+    document.getElementById("audioBtn").onclick=()=>audioOn?stopAudio():startAudio();
+
+    function initAudio(){
+      if(audioCtx)return;
+      const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+      audioCtx=new Ctx(); master=audioCtx.createGain(); master.gain.value=.0001; master.connect(audioCtx.destination);
+      const drone=audioCtx.createOscillator(), dGain=audioCtx.createGain();
+      drone.type="sine"; drone.frequency.value=138.59; dGain.gain.value=.018;
+      drone.connect(dGain);dGain.connect(master);drone.start();
+    }
+    function startAudio(){
+      if(audioOn)return;
+      initAudio(); if(!audioCtx)return;
+      audioCtx.resume(); audioOn=true;
+      master.gain.setTargetAtTime(volume*.16,audioCtx.currentTime,.12);
+      document.getElementById("audioBtn").textContent="Raag Bhairavi: Playing";
+      scheduleNote();
+    }
+    function stopAudio(){
+      audioOn=false; clearTimeout(swaraTimer);
+      if(master&&audioCtx)master.gain.setTargetAtTime(.0001,audioCtx.currentTime,.08);
+      document.getElementById("audioBtn").textContent="Raag Bhairavi: Off";
+      document.getElementById("swara").textContent="--";
+    }
+    const notes=[["Sa",277.18],["re",293.66],["ga",329.63],["Ma",369.99],["Pa",415.3],["dha",440],["ni",493.88],["Sa'",554.37]];
+    let noteIndex=0;
+    function scheduleNote(){
+      if(!audioOn)return;
+      const pair=notes[noteIndex++%notes.length];
+      document.getElementById("swara").textContent=pair[0];
+      const osc=audioCtx.createOscillator(), gain=audioCtx.createGain(), filter=audioCtx.createBiquadFilter();
+      osc.type="triangle"; osc.frequency.setValueAtTime(pair[1],audioCtx.currentTime);
+      filter.type="lowpass";filter.frequency.value=1400;
+      gain.gain.setValueAtTime(.0001,audioCtx.currentTime);
+      gain.gain.linearRampToValueAtTime(.16,audioCtx.currentTime+.025);
+      gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.9);
+      osc.connect(filter);filter.connect(gain);gain.connect(master);
+      osc.start();osc.stop(audioCtx.currentTime+1);
+      swaraTimer=setTimeout(scheduleNote,1250);
+    }
+
+    window.addEventListener("resize",resize);
+    bodies.forEach(b=>b.sprite=makeSprite(b.color,b.size,b.type==="star"));
+    buildInterface(); resize();
+    bodies.forEach(b=>{ if(b.type==="planet")b.angle+=0; });
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
